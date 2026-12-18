@@ -550,7 +550,7 @@ struct StudyView: View {
                     .contentShape(RoundedRectangle(cornerRadius: 29, style: .continuous))
                     .offset(y: drag * 0.72)
                     .rotationEffect(.degrees(Double(drag / 32)))
-                    .opacity(1 - min(abs(drag) / 650, 0.35))
+                    .opacity(1.0 - min(Double(abs(drag)) / 650.0, 0.35))
                     .onTapGesture {
                         withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) { flipped.toggle() }
                     }
