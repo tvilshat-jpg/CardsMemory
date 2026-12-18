@@ -8,78 +8,59 @@ jobs:
   build:
     runs-on: macos-15-intel
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Build iOS app
-    shell: bash
-    run: |
-      set -euo pipefail
+      - name: Build iOS app
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      APP="Payload/Cards.app"
-      SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
-      mkdir -p "$APP"
+          APP="Payload/Cards.app"
+          SDK="$(xcrun --sdk iphoneos --show-sdk-path)"
+          mkdir -p "$APP"
 
-      xcrun --sdk iphoneos swiftc \
-        -sdk "$SDK" \
-        -target arm64-apple-ios16.0 \
-        -parse-as-library \
-        -framework SwiftUI \
-        App.swift \
-        -o "$APP/Cards"
+          xcrun --sdk iphoneos swiftc \
+            -sdk "$SDK" \
+            -target arm64-apple-ios16.0 \
+            -parse-as-library \
+            -framework SwiftUI \
+            App.swift \
+            -o "$APP/Cards"
 
-      cat > "$APP/Info.plist" <<'PLIST'
-      <?xml version="1.0" encoding="UTF-8"?>
-      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-      <plist version="1.0">
-      <dict>
-          <key>CFBundleExecutable</key>
-          <string>Cards</string>
-          <key>CFBundleIdentifier</key>
-          <string>com.ilshat.cards</string>
-          <key>CFBundleName</key>
-          <string>CardsMemory</string>
-          <key>CFBundleDisplayName</key>
-          <string>CardsMemory</string>
-          <key>CFBundlePackageType</key>
-          <string>APPL</string>
-          <key>CFBundleShortVersionString</key>
-          <string>1.0</string>
-          <key>CFBundleVersion</key>
-          <string>1</string>
-          <key>LSRequiresIPhoneOS</key>
-          <true/>
-          <key>MinimumOSVersion</key>
-          <string>16.0</string>
-          <key>CFBundleSupportedPlatforms</key>
-          <array>
-              <string>iPhoneOS</string>
-          </array>
-          <key>UIDeviceFamily</key>
-          <array>
-              <integer>1</integer>
-          </array>
-          <key>UIRequiredDeviceCapabilities</key>
-          <array>
-              <string>arm64</string>
-          </array>
-          <key>UILaunchScreen</key>
-          <dict/>
-      </dict>
-      </plist>
-      PLIST
+          cat > "$APP/Info.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>CFBundleExecutable</key><string>Cards</string>
+              <key>CFBundleIdentifier</key><string>com.ilshat.cards</string>
+              <key>CFBundleName</key><string>CardsMemory</string>
+              <key>CFBundleDisplayName</key><string>CardsMemory</string>
+              <key>CFBundlePackageType</key><string>APPL</string>
+              <key>CFBundleShortVersionString</key><string>1.0</string>
+              <key>CFBundleVersion</key><string>1</string>
+              <key>LSRequiresIPhoneOS</key><true/>
+              <key>MinimumOSVersion</key><string>16.0</string>
+              <key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array>
+              <key>UIDeviceFamily</key><array><integer>1</integer></array>
+              <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+              <key>UILaunchScreen</key><dict/>
+          </dict>
+          </plist>
+          PLIST
 
-      plutil -lint "$APP/Info.plist"
-      test -s "$APP/Cards"
-      file "$APP/Cards"
+          plutil -lint "$APP/Info.plist"
+          test -s "$APP/Cards"
+          file "$APP/Cards"
 
-      zip -qry Cards-unsigned.ipa Payload
-      unzip -t Cards-unsigned.ipa
+          zip -qry Cards-unsigned.ipa Payload
+          unzip -t Cards-unsigned.ipa
 
-  - name: Upload IPA artifact
-    uses: actions/upload-artifact@v4
-    with:
-      name: Cards-unsigned-IPA
-      path: Cards-unsigned.ipa
-      if-no-files-found: error
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cards-unsigned-IPA
+          path: Cards-unsigned.ipa
+          if-no-files-found: error
